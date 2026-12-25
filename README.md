@@ -1,34 +1,132 @@
-# ToolRaceLedger
+<p align="center">
+  <img src="assets/banner.svg" alt="ToolRaceLedger · Concurrency  /  Agent traces" width="960">
+</p>
 
-![Actual positive/negative fixture demo](assets/demo.png)
+<h1 align="center">ToolRaceLedger</h1>
 
-**Audit conflicting parallel agent tool effects and dependency-order violations.**
+<p align="center"><strong>Which tool calls touched the same resource at once?</strong></p>
 
-## Why
-Parallel tool calls can run faster while overlapping writes to the same file or record. This post-run checker uses declared resource IDs, intervals and dependencies instead of guessing whether tool names imply side effects.
+<p align="center"><img src="assets/badges.svg" alt="Python 3.10+ · Dependencies 0 · Version 0.2.1 · Ruff 0.17.8 · License 0BSD" width="632"></p>
 
-```sh
-python toolraceledger.py examples/broken.json
-python toolraceledger.py examples/safe.json
+<p align="center"><strong>English</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="examples/">Examples</a> · <a href="tests/">Tests</a></p>
+
+[Quick start](#quick-start) · [Integration](#integration) · [Data contract](#data-contract) · [CLI reference](#cli-reference) · [Scope and limits](#scope-and-limits) · [Development and verification](#development-and-verification)
+
+## Why ToolRaceLedger?
+
+In the broken trace, `a` writes `file:A` during `[0, 2)`. Both `b` and `c` start at 1. The audit finds three conflicting pairs, and separately reports that `b` started before its predecessor `a` finished.
+
+- Two writers overlap on one canonical resource ID.
+- A reader starts while another tool is replacing its input.
+- A trace violates a declared dependency even on different resources.
+
+![Conflicts on file:A across the two traces](assets/concept.svg)
+
+## Quick start
+
+From the repository root, use Python 3.10+ · standard library only.
+
+```bash
+python -m pip install .
+toolraceledger examples/safe.json --summary
+python -m toolraceledger examples/safe.json --json
 ```
-Each operation has id, start/end (same monotonic clock; half-open intervals), reads, writes (exact canonical resource IDs), after (predecessor IDs). Reports write/write and read/write overlap plus causal dependency violations and cycles. A clean result is not proof of serializability: it depends on complete truthful resource declarations and a common clock. No tool execution, no file writes, no API. See [StatePact](https://github.com/mithun-27/StatePact) for runtime transaction management; this is offline evidence audit.
 
-中文：检查多 Agent 并行工具调用在同一资源上发生的读写冲突、并行顺序违规、循环依赖。时间重叠不等于已发生数据破坏，资源别名需要调用者统一。
+To exercise a deliberate failure directly from the checkout, run the next command. Exit `1` is expected. Omit `--summary` for the full JSON report.
 
-## Development
+```bash
+python toolraceledger.py examples/broken.json --summary
+```
 
-Run `python -m unittest discover -s tests -v` from this directory. Install from this checkout with `python -m pip install .` to use `toolraceledger`. Not a published registry package. License: 0BSD.
+![Recorded CLI output and exit codes for ToolRaceLedger](assets/demo.svg)
 
-## Release example
+[Passing report](examples/safe-report.json) · [Failing report](examples/broken-report.json) · [Original plot](assets/demo.png). Both controls use synthetic data.
 
-Actual CLI output is saved in `examples/safe-report.json` and `examples/broken-report.json`. The demos deliberately exercise positive and negative cases; these are synthetic fixtures, not performance benchmarks. Both exit codes are tested.
+## Integration
 
-GitHub Actions builds the sdist and wheel on Linux, macOS and Windows (Python 3.11/3.12), installs the wheel and verifies the console entry point outside the source tree. Hosted CI has not run yet. For a local release check, use a fresh virtual environment: install `build`, run `python -m build`, then `python tools/check_release.py --install` and the tests from the repository root.
+For each resource, sweep intervals in start order, retiring every interval that ends at or before the new start. Count overlapping pairs where at least one operation writes. A separate dependency pass checks finish times and detects cycles by topological traversal.
 
-## v0.2.0 improvements
+```python
+import json
+from pathlib import Path
+from toolraceledger import audit
 
-Adds exact per-resource hotspot totals and affected-operation identities even when detailed conflict examples are capped at 100. 用资源级冲突统计优先定位并发热点，而非只返回前若干冲突。
+trace = json.loads(Path("examples/broken.json").read_text(encoding="utf-8"))
+result = audit(trace)
+assert result["conflict_count"] == 3
+assert result["dependency_issues"][0]["second"] == "b"
+```
 
-### Regenerate the demonstration graphic
+After installing the project in CI, add this step. Replace the control with your own input when auditing a real run.
 
-`python -m pip install matplotlib` then `python assets/render_demo.py`. The included PNG and editable SVG come from the saved local fixture reports, not invented benchmarks.
+```yaml
+- name: Check ToolRaceLedger control
+  run: python -m toolraceledger examples/safe.json --summary
+```
+
+## Data contract
+
+| Field | Contract |
+|---|---|
+| `operations` | Up to 10,000 operations. Each `id` is unique and nonempty. |
+| `start, end` | Finite times on one clock. `start < end`. Intervals are half-open. |
+| `reads, writes, after` | Declare at least one resource. Optional `after` names known predecessors. |
+| `conflicts, hotspots` | At most 100 detailed examples. `conflict_count` and per-resource totals count every conflicting pair on each resource. |
+
+First `conflicts` record from the failing report
+
+```json
+{
+  "resource": "file:A",
+  "first": "a",
+  "second": "b",
+  "type": "read_write",
+  "overlap": [
+    1,
+    2
+  ]
+}
+```
+
+## CLI reference
+
+| Argument | Behavior |
+|---|---|
+| `bundle` | UTF-8 JSON file up to 16,000,000 bytes. Rejects duplicate keys and nonfinite numbers. |
+| `--summary` | Print a one-line verdict and counts. |
+| `--json` | Print the full report. This is the default. |
+| `--version` | Show the release version. |
+| `-h, --help` | List options and usage. |
+
+| Exit | Meaning |
+|---|---|
+| `0` | Control passed or the requested help or version was displayed. |
+| `1` | A valid run produced findings. |
+| `2` | Invalid arguments, data or input file. |
+
+## Scope and limits
+
+Normalize aliases before export. Overlap is a review signal. The audit cannot observe unrecorded effects, prove serializability or establish that a file was corrupted.
+
+[StatePact](https://github.com/mithun-27/StatePact)
+
+## Development and verification
+
+Use a fresh environment and a clean `dist/` directory. [CI](.github/workflows/ci.yml) covers Python 3.11 and 3.12 on Linux, Windows and macOS.
+
+```bash
+python -m pip install build "ruff==0.17.8"
+ruff check .
+ruff format --check .
+python -m build
+python tools/check_release.py --install
+python -m unittest discover -s tests -v
+```
+
+The [release check](tools/check_release.py) runs the installed command from a temporary directory. To regenerate the original plot separately, install `matplotlib` and run `python assets/render_demo.py`. This writes `demo.png` and `fixture-chart.svg` under `assets/`.
+
+[Changelog](CHANGELOG.md) · [GitHub Actions](https://github.com/llwwx/ToolRaceLedger/actions/workflows/ci.yml)
+
+## License
+
+[0BSD](LICENSE)

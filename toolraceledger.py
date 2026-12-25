@@ -1,9 +1,41 @@
 """Audit half-open resource access intervals and a declared dependency graph."""
 
-import math, heapq
+import heapq
+import math
+
+
+def _unique_object(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key: {key}")
+        obj[key] = value
+    return obj
+
+
+def _finite_number(token):
+    import math
+
+    value = float(token)
+    if not math.isfinite(value):
+        raise ValueError("nonfinite JSON number")
+    return value
+
+
+def _read_json(text):
+    import json
+
+    return json.loads(
+        text,
+        object_pairs_hook=_unique_object,
+        parse_constant=_finite_number,
+        parse_float=_finite_number,
+    )
 
 
 def audit(b):
+    if not isinstance(b, dict):
+        raise ValueError("JSON object required")
     ops = b["operations"]
     if not isinstance(ops, list) or len(ops) > 10000:
         raise ValueError("operations list <=10000")
@@ -33,7 +65,7 @@ def audit(b):
     indegree = {i: 0 for i in idx}
     edges = {i: [] for i in idx}
     for i, x in idx.items():
-        for p in set(x.get("after", [])):
+        for p in sorted(set(x.get("after", []))):
             if p not in idx:
                 raise ValueError("unknown predecessor " + p)
             indegree[i] += 1
@@ -51,9 +83,7 @@ def audit(b):
             if not indegree[y]:
                 heapq.heappush(q, y)
     if seen != len(idx):
-        issues.append(
-            {"type": "cycle", "unresolved": sorted(i for i in idx if indegree[i])}
-        )
+        issues.append({"type": "cycle", "unresolved": sorted(i for i in idx if indegree[i])})
     resources = {}
     for i, x in idx.items():
         w = set(x.get("writes", []))
@@ -85,9 +115,7 @@ def audit(b):
                             }
                         )
             active.append((a, z, i, w))
-        hotspots.append(
-            {"resource": r, "conflicts": resource_count, "operations": len(access)}
-        )
+        hotspots.append({"resource": r, "conflicts": resource_count, "operations": len(access)})
     return {
         "pass": not issues and count == 0,
         "operations": len(ops),
@@ -99,24 +127,34 @@ def audit(b):
     }
 
 
+__version__ = "0.2.1"
+
+
 def main(argv=None):
-    import argparse, json, sys
+    import argparse
+    import json
+    import sys
     from pathlib import Path
 
     p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--version", action="version", version=f"toolraceledger {__version__}")
+    output = p.add_mutually_exclusive_group()
+    output.add_argument("--summary", action="store_true", help="Print a one-line verdict")
+    output.add_argument("--json", action="store_true", help="Print the full JSON report (default)")
     p.add_argument("bundle", type=Path)
     a = p.parse_args(argv)
     try:
         if a.bundle.stat().st_size > 16_000_000:
             raise ValueError("input exceeds 16 MB")
-        b = json.loads(
-            a.bundle.read_text(encoding="utf-8"),
-            parse_constant=lambda x: (_ for _ in ()).throw(
-                ValueError("nonfinite number")
-            ),
-        )
+        b = _read_json(a.bundle.read_text(encoding="utf-8"))
         r = audit(b)
-        print(json.dumps(r, indent=2, ensure_ascii=True, allow_nan=False))
+        if a.summary:
+            verdict = "PASS" if r["pass"] else "REVIEW"
+            print(
+                f"{verdict}  operations={r['operations']}  conflicts={r['conflict_count']}  dependency_issues={len(r['dependency_issues'])}"
+            )
+        else:
+            print(json.dumps(r, indent=2, ensure_ascii=True, allow_nan=False))
         return 0 if r["pass"] else 1
     except (
         ValueError,
