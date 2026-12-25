@@ -1,0 +1,36 @@
+{
+  "operations": [
+    {
+      "id": "a",
+      "start": 0,
+      "end": 2,
+      "reads": [],
+      "writes": [
+        "file:A"
+      ],
+      "after": []
+    },
+    {
+      "id": "b",
+      "start": 1,
+      "end": 3,
+      "reads": [
+        "file:A"
+      ],
+      "writes": [],
+      "after": [
+        "a"
+      ]
+    },
+    {
+      "id": "c",
+      "start": 1,
+      "end": 3,
+      "reads": [],
+      "writes": [
+        "file:A"
+      ],
+      "after": []
+    }
+  ]
+}

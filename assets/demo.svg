@@ -1,0 +1,239 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="864pt" height="504pt" viewBox="0 0 864 504" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-20T14:43:10.751551</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.10.8, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 504
+L 864 504
+L 864 0
+L 0 0
+z
+" style="fill: #f2f5f4"/>
+  </g>
+  <g id="patch_2">
+   <path d="M 47.52 427.392
+L 540 427.392
+Q 551.232 427.392 551.232 420.84
+L 551.232 138.6
+Q 551.232 132.048 540 132.048
+L 47.52 132.048
+Q 36.288 132.048 36.288 138.6
+L 36.288 420.84
+Q 36.288 427.392 47.52 427.392
+z
+" style="fill: #ffffff; stroke: #d8e3e1; stroke-linejoin: miter"/>
+  </g>
+  <g id="patch_3">
+   <path d="M 572.832 427.392
+L 816.48 427.392
+Q 827.712 427.392 827.712 420.84
+L 827.712 138.6
+Q 827.712 132.048 816.48 132.048
+L 572.832 132.048
+Q 561.6 132.048 561.6 138.6
+L 561.6 420.84
+Q 561.6 427.392 572.832 427.392
+z
+" style="fill: #ffffff; stroke: #d8e3e1; stroke-linejoin: miter"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_4">
+    <path d="M 95.04 372.96
+L 509.76 372.96
+L 509.76 196.56
+L 95.04 196.56
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1"/>
+     <g id="text_1">
+      <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #5f727b" x="95.04" y="384.818281" transform="rotate(-0 95.04 384.818281)">0</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_2"/>
+     <g id="text_2">
+      <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #5f727b" x="224.64" y="384.818281" transform="rotate(-0 224.64 384.818281)">1</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_3"/>
+     <g id="text_3">
+      <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #5f727b" x="354.24" y="384.818281" transform="rotate(-0 354.24 384.818281)">2</text>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_4"/>
+     <g id="text_4">
+      <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #5f727b" x="483.84" y="384.818281" transform="rotate(-0 483.84 384.818281)">3</text>
+     </g>
+    </g>
+    <g id="text_5">
+     <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #5f727b" x="302.4" y="400.224063" transform="rotate(-0 302.4 400.224063)">Declared time</text>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_5">
+      <path d="M 95.04 218.494035
+L 509.76 218.494035
+" clip-path="url(#p09c9f00f19)" style="fill: none; stroke: #d8e3e1; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_6"/>
+     <g id="text_6">
+      <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #5f727b" x="91.54" y="222.673175" transform="rotate(-0 91.54 222.673175)">a · file:A</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_7">
+      <path d="M 95.04 284.76
+L 509.76 284.76
+" clip-path="url(#p09c9f00f19)" style="fill: none; stroke: #d8e3e1; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_8"/>
+     <g id="text_7">
+      <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #5f727b" x="91.54" y="288.939141" transform="rotate(-0 91.54 288.939141)">b · file:A</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_9">
+      <path d="M 95.04 351.025965
+L 509.76 351.025965
+" clip-path="url(#p09c9f00f19)" style="fill: none; stroke: #d8e3e1; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_10"/>
+     <g id="text_8">
+      <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #5f727b" x="91.54" y="355.205106" transform="rotate(-0 91.54 355.205106)">c · file:A</text>
+     </g>
+    </g>
+   </g>
+   <g id="patch_5">
+    <path d="M 95.04 204.578182
+L 354.24 204.578182
+L 354.24 232.409887
+L 95.04 232.409887
+z
+" clip-path="url(#p09c9f00f19)" style="fill: #c64c45"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 224.64 270.844147
+L 483.84 270.844147
+L 483.84 298.675853
+L 224.64 298.675853
+z
+" clip-path="url(#p09c9f00f19)" style="fill: #147d75"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 224.64 337.110113
+L 483.84 337.110113
+L 483.84 364.941818
+L 224.64 364.941818
+z
+" clip-path="url(#p09c9f00f19)" style="fill: #c64c45"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 224.64 372.96
+L 354.24 372.96
+L 354.24 196.56
+L 224.64 196.56
+z
+" clip-path="url(#p09c9f00f19)" style="fill: #c64c45; opacity: 0.08; stroke: #c64c45; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 95.04 372.96
+L 509.76 372.96
+" style="fill: none; stroke: #d8e3e1; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_9">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #ffffff" x="224.64" y="221.25341" transform="rotate(-0 224.64 221.25341)">WRITE</text>
+   </g>
+   <g id="text_10">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #ffffff" x="354.24" y="287.519375" transform="rotate(-0 354.24 287.519375)">READ</text>
+   </g>
+   <g id="text_11">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #ffffff" x="354.24" y="353.78534" transform="rotate(-0 354.24 353.78534)">WRITE</text>
+   </g>
+  </g>
+  <g id="patch_10">
+   <path d="M 0 7.056
+L 864 7.056
+L 864 -0
+L 0 -0
+z
+" style="fill: #147d75"/>
+  </g>
+  <g id="text_12">
+   <text style="font-weight: 700; font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #147d75" x="44.064" y="33.232344" transform="rotate(-0 44.064 33.232344)">AI RELIABILITY / ToolRaceLedger</text>
+  </g>
+  <g id="text_13">
+   <text style="font-weight: 700; font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #5f727b" x="820.8" y="32.999375" transform="rotate(-0 820.8 32.999375)">05   •   V0.2.0</text>
+  </g>
+  <g id="text_14">
+   <text style="font-weight: 700; font-size: 29px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #152b35" x="43.2" y="77.554188" transform="rotate(-0 43.2 77.554188)">Parallel work can collide.</text>
+  </g>
+  <g id="text_15">
+   <text style="font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #5f727b" x="43.2" y="106.907188" transform="rotate(-0 43.2 106.907188)">Declared read/write intervals expose shared-resource conflicts and dependency violations.</text>
+  </g>
+  <g id="text_16">
+   <text style="font-weight: 700; font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #5f727b" x="43.2" y="463.919375" transform="rotate(-0 43.2 463.919375)">CONTROLLED FIXTURE  /  ACTUAL LOCAL RESULTS</text>
+  </g>
+  <g id="text_17">
+   <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #5f727b" x="820.8" y="463.919375" transform="rotate(-0 820.8 463.919375)">No model/API benchmark claims</text>
+  </g>
+  <g id="text_18">
+   <text style="font-weight: 700; font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #152b35" x="64.8" y="163.808406" transform="rotate(-0 64.8 163.808406)">Conflicting operation timeline</text>
+  </g>
+  <g id="text_19">
+   <text style="font-weight: 700; font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #5f727b" x="589.248" y="163.307312" transform="rotate(-0 589.248 163.307312)">RESOURCE CONFLICTS</text>
+  </g>
+  <g id="text_20">
+   <text style="font-weight: 700; font-size: 31px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #c64c45" x="589.248" y="206.122062" transform="rotate(-0 589.248 206.122062)">3</text>
+  </g>
+  <g id="text_21">
+   <text style="font-weight: 700; font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #152b35" x="589.248" y="235.15125" transform="rotate(-0 589.248 235.15125)">One resource hotspot</text>
+  </g>
+  <g id="text_22">
+   <text style="font-weight: 700; font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #c64c45" x="590.976" y="282.479375" transform="rotate(-0 590.976 282.479375)">FAIL</text>
+  </g>
+  <g id="text_23">
+   <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #152b35" x="590.976" y="304.931312" transform="rotate(-0 590.976 304.931312)">3 affected operations</text>
+  </g>
+  <g id="text_24">
+   <text style="font-weight: 700; font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #c64c45" x="590.976" y="333.887375" transform="rotate(-0 590.976 333.887375)">FAIL</text>
+  </g>
+  <g id="text_25">
+   <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #152b35" x="590.976" y="356.339313" transform="rotate(-0 590.976 356.339313)">1 dependency violation</text>
+  </g>
+  <g id="text_26">
+   <text style="font-weight: 700; font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #147d75" x="590.976" y="385.295375" transform="rotate(-0 590.976 385.295375)">PASS</text>
+  </g>
+  <g id="text_27">
+   <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #152b35" x="590.976" y="407.747312" transform="rotate(-0 590.976 407.747312)">Separated control: 0 conflicts</text>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p09c9f00f19">
+   <rect x="95.04" y="196.56" width="414.72" height="176.4"/>
+  </clipPath>
+ </defs>
+</svg>

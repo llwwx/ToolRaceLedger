@@ -1,0 +1,56 @@
+{
+  "pass": false,
+  "operations": 3,
+  "conflict_count": 3,
+  "conflicts": [
+    {
+      "resource": "file:A",
+      "first": "a",
+      "second": "b",
+      "type": "read_write",
+      "overlap": [
+        1,
+        2
+      ]
+    },
+    {
+      "resource": "file:A",
+      "first": "a",
+      "second": "c",
+      "type": "write_write",
+      "overlap": [
+        1,
+        2
+      ]
+    },
+    {
+      "resource": "file:A",
+      "first": "b",
+      "second": "c",
+      "type": "read_write",
+      "overlap": [
+        1,
+        3
+      ]
+    }
+  ],
+  "hotspots": [
+    {
+      "resource": "file:A",
+      "conflicts": 3,
+      "operations": 3
+    }
+  ],
+  "affected_operations": [
+    "a",
+    "b",
+    "c"
+  ],
+  "dependency_issues": [
+    {
+      "type": "dependency_order",
+      "first": "a",
+      "second": "b"
+    }
+  ]
+}
