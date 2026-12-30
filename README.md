@@ -1,18 +1,14 @@
-<p align="center">
-  <img src="assets/banner.svg" alt="ToolRaceLedger · Concurrency  /  Agent traces" width="960">
-</p>
-
 <h1 align="center">ToolRaceLedger</h1>
 
-<p align="center"><strong>Which tool calls touched the same resource at once?</strong></p>
+<p align="center"><strong>Find when tool calls compete for the same resource.</strong></p>
 
-<p align="center"><img src="assets/badges.svg" alt="Python 3.10+ · Dependencies 0 · Version 0.2.1 · Ruff 0.17.8 · License 0BSD" width="632"></p>
+<p align="center"><img src="assets/banner.svg" alt="Three operations on file:A overlap between time 1 and time 3." width="960"></p>
 
 <p align="center"><strong>English</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="examples/">Examples</a> · <a href="tests/">Tests</a></p>
 
-[Quick start](#quick-start) · [Integration](#integration) · [Data contract](#data-contract) · [CLI reference](#cli-reference) · [Scope and limits](#scope-and-limits) · [Development and verification](#development-and-verification)
+<p align="center"><img src="assets/badges.svg" alt="Python 3.10+ · Dependencies 0 · Version 0.2.1 · Ruff 0.17.8 · License 0BSD" width="635"></p>
 
-**One-minute trace review** · [Three calls](examples/broken.json) touch `file:A`. Locate the risky period before inspecting individual pairs.
+**One-minute trace review** · [Three calls](examples/broken.json) touch `file:A`. The reader declares that it runs after the first writer. Check when they actually overlap.
 
 ```bash
 python toolraceledger.py examples/broken.json --windows --summary
@@ -24,6 +20,8 @@ REVIEW  operations=3  conflicts=3  dependency_issues=1  windows=1  peak=3
 
 Exit `1`. The three conflicts share one continuous window `[1, 3)` with three simultaneous operations at its peak. The log cannot establish whether any data was lost.
 
+[Quick start](#quick-start) · [Integration](#integration) · [Data contract](#data-contract) · [CLI reference](#cli-reference) · [Scope and limits](#scope-and-limits) · [Development and verification](#development-and-verification)
+
 ## Why ToolRaceLedger?
 
 In the broken trace, `a` writes `file:A` during `[0, 2)`. Both `b` and `c` start at 1. The audit finds three conflicting pairs, and separately reports that `b` started before its predecessor `a` finished.
@@ -32,7 +30,7 @@ In the broken trace, `a` writes `file:A` during `[0, 2)`. Both `b` and `c` start
 - A reader starts while another tool is replacing its input.
 - A trace violates a declared dependency even on different resources.
 
-![Conflicts on file:A across the two traces](assets/concept.svg)
+![Starting read b at time 2 and redirecting write c to file:B removes all three conflicts.](assets/concept.svg)
 
 ## Quick start
 
@@ -50,7 +48,7 @@ To exercise a deliberate failure directly from the checkout, run the next comman
 python toolraceledger.py examples/broken.json --summary
 ```
 
-![Recorded CLI output and exit codes for ToolRaceLedger](assets/demo.svg)
+![The same log produces three conflicts and a single risk window.](assets/demo.svg)
 
 [Passing report](examples/safe-report.json) · [Failing report](examples/broken-report.json) · [Original plot](assets/demo.png). Both controls use synthetic data.
 

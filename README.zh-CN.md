@@ -1,18 +1,14 @@
-<p align="center">
-  <img src="assets/banner.zh-CN.svg" alt="ToolRaceLedger · 并发  /  智能体轨迹" width="960">
-</p>
-
 <h1 align="center">ToolRaceLedger</h1>
 
-<p align="center"><strong>哪些工具在同一时段访问了同一资源？</strong></p>
+<p align="center"><strong>找出工具调用争用同一资源的时段。</strong></p>
 
-<p align="center"><img src="assets/badges.zh-CN.svg" alt="Python 3.10+ · 运行依赖 0 · 版本 0.2.1 · Ruff 0.17.8 · 许可 0BSD" width="540"></p>
+<p align="center"><img src="assets/banner.zh-CN.svg" alt="三个操作访问 file:A，风险时段从 1 延续到 3。" width="960"></p>
 
 <p align="center"><a href="README.md">English</a> · <strong>简体中文</strong> · <a href="examples/">示例</a> · <a href="tests/">测试</a></p>
 
-[快速开始](#快速开始) · [集成方式](#集成方式) · [输入与输出](#输入与输出) · [命令行参考](#命令行参考) · [适用范围与限制](#适用范围与限制) · [开发与验证](#开发与验证)
+<p align="center"><img src="assets/badges.zh-CN.svg" alt="Python 3.10+ · 运行依赖 0 · 版本 0.2.1 · Ruff 0.17.8 · 许可 0BSD" width="531"></p>
 
-**一分钟复核并发轨迹** · [三个调用](examples/broken.json) 都接触了 `file:A`。先定位风险时段，再逐对检查。
+**一分钟复核并发轨迹** · [三个调用](examples/broken.json) 都访问 `file:A`。读取操作声明会等待第一次写入结束，下面核对它们实际重叠的时段。
 
 ```bash
 python toolraceledger.py examples/broken.json --windows --summary
@@ -24,6 +20,8 @@ REVIEW  operations=3  conflicts=3  dependency_issues=1  windows=1  peak=3
 
 退出码为 `1`。三个冲突对落在同一个连续窗口 `[1, 3)` 内，峰值时有三个操作同时执行。仅凭日志无法认定数据已丢失。
 
+[快速开始](#快速开始) · [集成方式](#集成方式) · [输入与输出](#输入与输出) · [命令行参考](#命令行参考) · [适用范围与限制](#适用范围与限制) · [开发与验证](#开发与验证)
+
 ## 为什么使用 ToolRaceLedger
 
 反例中 `a` 在 `[0, 2)` 写入 `file:A`。`b` 和 `c` 都从 1 开始。检查得到三对冲突，还单独指出 `b` 在前序操作 `a` 结束前就启动了。
@@ -32,7 +30,7 @@ REVIEW  operations=3  conflicts=3  dependency_issues=1  windows=1  peak=3
 - 另一个工具还在更新输入时，读取已开始。
 - 即使访问不同资源，执行轨迹也可能违反已声明的依赖。
 
-![两条轨迹中 file:A 的冲突数量](assets/concept.zh-CN.svg)
+![把 b 延至时刻 2，并让 c 改写 file:B，即可消除三对冲突。](assets/concept.zh-CN.svg)
 
 ## 快速开始
 
@@ -50,7 +48,7 @@ python -m toolraceledger examples/safe.json --json
 python toolraceledger.py examples/broken.json --summary
 ```
 
-![实测命令行输出与退出码 · ToolRaceLedger](assets/demo.zh-CN.svg)
+![对同一份日志切换统计口径，得到三对冲突和一个风险时段。](assets/demo.zh-CN.svg)
 
 [通过报告](examples/safe-report.json) · [失败报告](examples/broken-report.json) · [原始图表](assets/demo.png)。对照案例使用合成数据。
 
