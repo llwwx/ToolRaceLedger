@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Add --windows to identify continuous conflict periods and concurrency peaks. Count large overlapping sets without materializing every conflicting pair.
+
+
 ## 0.2.1
 
 - Pin verified GitHub Actions revisions and standard runner labels.

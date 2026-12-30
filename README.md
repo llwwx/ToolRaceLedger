@@ -12,6 +12,18 @@
 
 [Quick start](#quick-start) · [Integration](#integration) · [Data contract](#data-contract) · [CLI reference](#cli-reference) · [Scope and limits](#scope-and-limits) · [Development and verification](#development-and-verification)
 
+**One-minute trace review** · [Three calls](examples/broken.json) touch `file:A`. Locate the risky period before inspecting individual pairs.
+
+```bash
+python toolraceledger.py examples/broken.json --windows --summary
+```
+
+```text
+REVIEW  operations=3  conflicts=3  dependency_issues=1  windows=1  peak=3
+```
+
+Exit `1`. The three conflicts share one continuous window `[1, 3)` with three simultaneous operations at its peak. The log cannot establish whether any data was lost.
+
 ## Why ToolRaceLedger?
 
 In the broken trace, `a` writes `file:A` during `[0, 2)`. Both `b` and `c` start at 1. The audit finds three conflicting pairs, and separately reports that `b` started before its predecessor `a` finished.
@@ -64,6 +76,12 @@ After installing the project in CI, add this step. Replace the control with your
   run: python -m toolraceledger examples/safe.json --summary
 ```
 
+### Find the time to replay
+
+Pass `windows=True` to `audit` to add `conflict_windows`. Each entry identifies a resource, a half-open interval, the peak number of active operations and the peak writer count. A window stays open whenever at least two calls overlap and one writes. Touching conflict periods merge even if the writer changes. A read-only gap separates windows.
+
+An expiry heap and separate active writer index count all pairs while retaining at most 100 examples. Even when the example list fills, window and affected-operation counts cover the full trace.
+
 ## Data contract
 
 | Field | Contract |
@@ -93,6 +111,7 @@ First `conflicts` record from the failing report
 | Argument | Behavior |
 |---|---|
 | `bundle` | UTF-8 JSON file up to 16,000,000 bytes. Rejects duplicate keys and nonfinite numbers. |
+| `--windows` | Add conflict windows in resource and start order. The summary shows their count and peak concurrency. |
 | `--summary` | Print a one-line verdict and counts. |
 | `--json` | Print the full report. This is the default. |
 | `--version` | Show the release version. |

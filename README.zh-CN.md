@@ -12,6 +12,18 @@
 
 [快速开始](#快速开始) · [集成方式](#集成方式) · [输入与输出](#输入与输出) · [命令行参考](#命令行参考) · [适用范围与限制](#适用范围与限制) · [开发与验证](#开发与验证)
 
+**一分钟复核并发轨迹** · [三个调用](examples/broken.json) 都接触了 `file:A`。先定位风险时段，再逐对检查。
+
+```bash
+python toolraceledger.py examples/broken.json --windows --summary
+```
+
+```text
+REVIEW  operations=3  conflicts=3  dependency_issues=1  windows=1  peak=3
+```
+
+退出码为 `1`。三个冲突对落在同一个连续窗口 `[1, 3)` 内，峰值时有三个操作同时执行。仅凭日志无法认定数据已丢失。
+
 ## 为什么使用 ToolRaceLedger
 
 反例中 `a` 在 `[0, 2)` 写入 `file:A`。`b` 和 `c` 都从 1 开始。检查得到三对冲突，还单独指出 `b` 在前序操作 `a` 结束前就启动了。
@@ -64,6 +76,12 @@ assert result["dependency_issues"][0]["second"] == "b"
   run: python -m toolraceledger examples/safe.json --summary
 ```
 
+### 定位需要回放的时段
+
+给 `audit` 传入 `windows=True` 即可获得 `conflict_windows`。每项包含资源、左闭右开区间、同时活跃的操作数峰值和写操作数峰值。只要至少两个操作重叠且其中至少一个正在写入，窗口就保持开放。即使写入方发生变化，首尾相接的冲突时段仍会合并。仅有读取的间隙会分隔窗口。
+
+工具用最小堆淘汰已结束的操作，并为写入方维护独立索引。只保留前 100 个冲突示例，冲突总数、时间窗和受影响操作仍覆盖整条轨迹。
+
 ## 输入与输出
 
 | 字段 | 约束与含义 |
@@ -93,6 +111,7 @@ assert result["dependency_issues"][0]["second"] == "b"
 | 参数 | 作用 |
 |---|---|
 | `bundle` | UTF-8 JSON 文件，最多 16,000,000 字节，拒绝重复键和非有限数。 |
+| `--windows` | 按资源和开始时间输出冲突窗口，在摘要中显示窗口数与并发峰值。 |
 | `--summary` | 输出一行结论和统计量。 |
 | `--json` | 输出完整报告，默认采用此格式。 |
 | `--version` | 显示版本号。 |

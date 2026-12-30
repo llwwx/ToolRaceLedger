@@ -2,6 +2,7 @@
 
 import heapq
 import math
+from itertools import islice
 
 
 def _unique_object(pairs):
@@ -33,7 +34,75 @@ def _read_json(text):
     )
 
 
-def audit(b):
+def _windows(resource, access):
+    events = {}
+    for start, end, _, write in access:
+        for time, delta in ((start, 1), (end, -1)):
+            change = events.setdefault(time, [0, 0])
+            change[0] += delta
+            change[1] += delta * write
+    active = writers = 0
+    current = None
+    for time, (n, w) in sorted(events.items()):
+        # Group simultaneous endings and starts before judging a half-open interval.
+        active += n
+        writers += w
+        if active > 1 and writers:
+            if current is None:
+                current = {"resource": resource, "start": time, "peak_active": 0, "peak_writers": 0}
+            current["peak_active"] = max(current["peak_active"], active)
+            current["peak_writers"] = max(current["peak_writers"], writers)
+        elif current is not None:
+            yield {**current, "end": time}
+            current = None
+
+
+def _sweep(resource, access, conflicts, affected):
+    # Dicts preserve insertion order for the first 100 examples. The heap
+    # expires old intervals without a linear scan of every active operation.
+    active = {}
+    writers = {}
+    expiry = []
+    untouched_reads = set()
+    untouched_writes = set()
+    count = 0
+    for start, end, identifier, write in sorted(access):
+        while expiry and expiry[0][0] <= start:
+            _, old = heapq.heappop(expiry)
+            del active[old]
+            writers.pop(old, None)
+            untouched_reads.discard(old)
+            untouched_writes.discard(old)
+        matches = active if write else writers
+        count += len(matches)
+        if matches:
+            affected.add(identifier)
+            # Each earlier operation enters the affected set at most once here.
+            affected.update(untouched_writes)
+            untouched_writes.clear()
+            if write:
+                affected.update(untouched_reads)
+                untouched_reads.clear()
+            for first, (stop, was_write) in islice(matches.items(), 100 - len(conflicts)):
+                conflicts.append(
+                    {
+                        "resource": resource,
+                        "first": first,
+                        "second": identifier,
+                        "type": "write_write" if write and was_write else "read_write",
+                        "overlap": [start, min(end, stop)],
+                    }
+                )
+        else:
+            (untouched_writes if write else untouched_reads).add(identifier)
+        active[identifier] = (end, write)
+        if write:
+            writers[identifier] = (end, write)
+        heapq.heappush(expiry, (end, identifier))
+    return count
+
+
+def audit(b, *, windows=False):
     if not isinstance(b, dict):
         raise ValueError("JSON object required")
     ops = b["operations"]
@@ -94,29 +163,14 @@ def audit(b):
     conflicts = []
     hotspots = []
     affected = set()
+    spans = []
     for r, access in sorted(resources.items()):
-        active = []
-        resource_count = 0
-        for a, z, i, w in sorted(access):
-            active = [x for x in active if x[1] > a]
-            for oa, oz, oi, ow in active:
-                if w or ow:
-                    count += 1
-                    resource_count += 1
-                    affected.update((oi, i))
-                    if len(conflicts) < 100:
-                        conflicts.append(
-                            {
-                                "resource": r,
-                                "first": oi,
-                                "second": i,
-                                "type": "write_write" if w and ow else "read_write",
-                                "overlap": [a, min(z, oz)],
-                            }
-                        )
-            active.append((a, z, i, w))
+        resource_count = _sweep(r, access, conflicts, affected)
+        count += resource_count
+        if windows and resource_count:
+            spans.extend(_windows(r, access))
         hotspots.append({"resource": r, "conflicts": resource_count, "operations": len(access)})
-    return {
+    report = {
         "pass": not issues and count == 0,
         "operations": len(ops),
         "conflict_count": count,
@@ -125,6 +179,10 @@ def audit(b):
         "affected_operations": sorted(affected),
         "dependency_issues": issues,
     }
+
+    if windows:
+        report["conflict_windows"] = spans
+    return report
 
 
 __version__ = "0.2.1"
@@ -141,17 +199,27 @@ def main(argv=None):
     output = p.add_mutually_exclusive_group()
     output.add_argument("--summary", action="store_true", help="Print a one-line verdict")
     output.add_argument("--json", action="store_true", help="Print the full JSON report (default)")
+    p.add_argument(
+        "--windows",
+        action="store_true",
+        help="Compute continuous conflict windows and peak concurrency per resource",
+    )
     p.add_argument("bundle", type=Path)
     a = p.parse_args(argv)
     try:
         if a.bundle.stat().st_size > 16_000_000:
             raise ValueError("input exceeds 16 MB")
         b = _read_json(a.bundle.read_text(encoding="utf-8"))
-        r = audit(b)
+        r = audit(b, windows=a.windows)
         if a.summary:
             verdict = "PASS" if r["pass"] else "REVIEW"
+            suffix = ""
+            if a.windows:
+                spans = r["conflict_windows"]
+                peak = max((span["peak_active"] for span in spans), default=0)
+                suffix = f"  windows={len(spans)}  peak={peak}"
             print(
-                f"{verdict}  operations={r['operations']}  conflicts={r['conflict_count']}  dependency_issues={len(r['dependency_issues'])}"
+                f"{verdict}  operations={r['operations']}  conflicts={r['conflict_count']}  dependency_issues={len(r['dependency_issues'])}{suffix}"
             )
         else:
             print(json.dumps(r, indent=2, ensure_ascii=True, allow_nan=False))
